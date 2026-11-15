@@ -14,15 +14,17 @@
                         <option value="full">پرینت کامل (جزئیات سفارش)</option>
                         <option value="label">پرینت برچسب (فرستنده و گیرنده)</option>
                     </select>
-                    
+
                     <!-- دکمه پرینت گروهی -->
-                    <button 
-                        v-if="selectedOrders.length > 0" 
-                        @click="goToPrint" 
-                        class="btn btn-success"
-                    >
+                    <button v-if="selectedOrders.length > 0" @click="goToPrint" class="btn btn-success">
                         <i class="bi bi-printer"></i>
                         پرینت ({{ selectedOrders.length }})
+                    </button>
+                    <button v-if="selectedOrders.length > 0" @click="bulkSendToAnipo" :disabled="sendingToAnipo"
+                        class="btn btn-warning">
+                        <span v-if="sendingToAnipo" class="spinner-border spinner-border-sm me-1"></span>
+                        <i v-else class="bi bi-truck"></i>
+                        ارسال به آنی‌پو ({{ selectedOrders.length }})
                     </button>
                     <router-link to="/orders/create" class="btn btn-primary">
                         <i class="bi bi-plus"></i>
@@ -76,12 +78,8 @@
                     <thead>
                         <tr>
                             <th style="width: 50px;">
-                                <input 
-                                    type="checkbox" 
-                                    :checked="allSelected" 
-                                    @change="toggleAll"
-                                    :disabled="orders.length === 0"
-                                />
+                                <input type="checkbox" :checked="allSelected" @change="toggleAll"
+                                    :disabled="orders.length === 0" />
                             </th>
                             <th>#</th>
                             <th>کاربر</th>
@@ -91,6 +89,7 @@
                             <th>وضعیت سفارش</th>
                             <th>وضعیت پرداخت</th>
                             <th>روش پرداخت</th>
+                            <th>کد رهگیری</th>
                             <th style="width: 120px;">عملیات</th>
                         </tr>
                     </thead>
@@ -102,11 +101,7 @@
                         </tr>
                         <tr v-else v-for="order in orders" :key="order.id">
                             <td>
-                                <input 
-                                    type="checkbox" 
-                                    :value="order.id" 
-                                    v-model="selectedOrders"
-                                />
+                                <input type="checkbox" :value="order.id" v-model="selectedOrders" />
                             </td>
                             <td>{{ order.id }}</td>
                             <td>{{ order.user?.full_name ?? "-" }}</td>
@@ -124,6 +119,18 @@
                                 </span>
                             </td>
                             <td>{{ paymentMethodText(order.payment_method) }}</td>
+                            <td>
+                                <template v-if="order.anipo_order?.anipo_barcode">
+                                    <span class="text-monospace small">{{ order.anipo_order.anipo_barcode }}</span>
+                                </template>
+                                <span v-else class="text-muted small">—</span>
+                            </td>
+                            <td>
+                                <template v-if="order.anipo_order?.anipo_barcode">
+                                    <span class="text-monospace small">{{ order.anipo_order.anipo_barcode }}</span>
+                                </template>
+                                <span v-else class="text-muted small">—</span>
+                            </td>
                             <td>
                                 <router-link :to="`/orders/${order.id}`" class="btn btn-sm btn-info">
                                     <i class="bi bi-eye"></i>
@@ -149,11 +156,49 @@ import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import axios from "axios";
 import { useAdmin } from '@/stores/modules/admin';
-
+import { toast } from "vue3-toastify"
+import "vue3-toastify/dist/index.css"
 const router = useRouter();
 const store = useAdmin();
 const checkPermission = store.checkPermission;
+//anipo
 
+const sendingToAnipo = ref(false)
+
+const bulkSendToAnipo = async () => {
+    if (selectedOrders.value.length === 0) {
+        toast.warning('لطفاً حداقل یک سفارش را انتخاب کنید.')
+        return
+    }
+
+    if (!confirm(`${selectedOrders.value.length} سفارش به آنی‌پو ارسال شود؟`)) {
+        return
+    }
+
+    sendingToAnipo.value = true
+    try {
+        const { data } = await axios.post('/anipo/orders/send', {
+            order_ids: selectedOrders.value,
+        })
+
+        if (data.success) {
+            toast.success(data.message || 'همه سفارش‌ها با موفقیت ارسال شدند')
+        } else {
+            // اگر بعضی موفق و بعضی ناموفق بودند
+            toast.warning(data.message || 'بعضی سفارش‌ها ارسال نشدند')
+            if (data.failed?.length) {
+                console.warn('Failed orders:', data.failed)
+            }
+        }
+
+        selectedOrders.value = []
+        await getOrders()
+    } catch (e) {
+        toast.error(e.response?.data?.message || 'خطا در ارسال به آنی‌پو')
+    } finally {
+        sendingToAnipo.value = false
+    }
+}
 const orders = ref([]);
 const loading = ref(false);
 const selectedOrders = ref([]);
@@ -170,8 +215,8 @@ let abortController = null;
 
 // محاسبه انتخاب همه
 const allSelected = computed(() => {
-    return orders.value.length > 0 && 
-           orders.value.every(order => selectedOrders.value.includes(order.id));
+    return orders.value.length > 0 &&
+        orders.value.every(order => selectedOrders.value.includes(order.id));
 });
 
 // انتخاب/لغو انتخاب همه
@@ -191,7 +236,7 @@ const goToPrint = () => {
     }
     router.push({
         path: '/orders/print',
-        query: { 
+        query: {
             ids: selectedOrders.value.join(','),
             type: printType.value
         }
@@ -202,7 +247,7 @@ const goToPrint = () => {
 const singlePrint = (orderId) => {
     router.push({
         path: '/orders/print',
-        query: { 
+        query: {
             ids: orderId.toString(),
             type: printType.value
         }
@@ -213,7 +258,7 @@ const getOrders = async (page = 1) => {
     loading.value = true;
     // پاک کردن انتخاب‌ها
     selectedOrders.value = [];
-    
+
     if (abortController) {
         abortController.abort();
     }
@@ -291,7 +336,7 @@ const paymentMethodText = (method) => {
         online: "پرداخت آنلاین",
         wallet: "کیف پول",
         card_transfer: "کارت به کارت",
-        
+
         cod: "پرداخت در محل",
     };
     return map[method] ?? method;

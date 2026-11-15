@@ -110,6 +110,12 @@
                         <i class="bi bi-printer"></i>
                         پرینت ({{ selectedOrders.length }})
                     </button>
+                    <td>
+                        <template v-if="order.anipo_order?.anipo_barcode">
+                            <span class="text-monospace small">{{ order.anipo_order.anipo_barcode }}</span>
+                        </template>
+                        <span v-else class="text-muted small">—</span>
+                    </td>
                     <router-link to="/orders/create" class="btn btn-primary btn-sm">
                         <i class="bi bi-plus"></i>
                         افزودن سفارش
@@ -198,13 +204,14 @@
                             <th>وضعیت سفارش</th>
                             <th>وضعیت پرداخت</th>
                             <th>روش پرداخت</th>
+                            <th>کد رهگیری</th>
                             <th>تاریخ</th>
                             <th style="width: 120px;">عملیات</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr v-if="loading">
-                            <td colspan="10" class="text-center">
+                            <td colspan="11" class="text-center">
                                 <div class="spinner-border" role="status"></div>
                             </td>
                         </tr>
@@ -230,6 +237,12 @@
                             <td>{{ paymentMethodText(order.payment_method) }}</td>
                             <td>
                                 {{ new Date(order.created_at).toLocaleDateString('fa') }}
+                            </td>
+                            <td>
+                                <template v-if="order.anipo_order?.anipo_barcode">
+                                    <span class="text-monospace small">{{ order.anipo_order.anipo_barcode }}</span>
+                                </template>
+                                <span v-else class="text-muted small">—</span>
                             </td>
                             <td>
                                 <router-link :to="`/orders/${order.id}`" class="btn btn-sm btn-info">
@@ -259,7 +272,8 @@ import { ref, onMounted, computed } from "vue";
 import { useRouter } from "vue-router";
 import axios from "axios";
 import { useAdmin } from '@/stores/modules/admin';
-
+import { toast } from "vue3-toastify"
+import "vue3-toastify/dist/index.css"
 const router = useRouter();
 const store = useAdmin();
 const checkPermission = store.checkPermission;
@@ -268,7 +282,7 @@ const orders = ref({ data: [] });
 const loading = ref(false);
 const selectedOrders = ref([]);
 const printType = ref('full');
-
+const sendingToAnipo = ref(false)
 const stats = ref({
     total_orders: 0,
     paid_orders: 0,
@@ -375,7 +389,7 @@ const statusText = (status) => {
         pending: "در انتظار",
         failed: "ناموفق",
         card_transfer_pending: "در انتظار کارت به کارت",
-        
+
         processing: "در حال پردازش",
         paid: "پرداخت شده",
         shipped: "ارسال شده",
@@ -427,11 +441,43 @@ const paymentMethodText = (method) => {
         online: "پرداخت آنلاین",
         wallet: "کیف پول",
         cod: "پرداخت در محل",
-       card_transfer : "کارت به کارت",
+        card_transfer: "کارت به کارت",
     };
     return map[method] ?? method;
 };
+const bulkSendToAnipo = async () => {
+    if (selectedOrders.value.length === 0) {
+        toast.warning('لطفاً حداقل یک سفارش را انتخاب کنید.')
+        return
+    }
 
+    if (!confirm(`${selectedOrders.value.length} سفارش به آنی‌پو ارسال شود؟`)) {
+        return
+    }
+
+    sendingToAnipo.value = true
+    try {
+        const { data } = await axios.post('/anipo/orders/send', {
+            order_ids: selectedOrders.value,
+        })
+
+        if (data.success) {
+            toast.success(data.message || 'همه سفارش‌ها با موفقیت ارسال شدند')
+        } else {
+            toast.warning(data.message || 'بعضی سفارش‌ها ارسال نشدند')
+            if (data.failed?.length) {
+                console.warn('Failed orders:', data.failed)
+            }
+        }
+
+        selectedOrders.value = []
+        await getOrders(currentPage.value)
+    } catch (e) {
+        toast.error(e.response?.data?.message || 'خطا در ارسال به آنی‌پو')
+    } finally {
+        sendingToAnipo.value = false
+    }
+}
 onMounted(() => {
     getOrders(1);
 });
