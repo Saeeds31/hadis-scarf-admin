@@ -110,12 +110,12 @@
                         <i class="bi bi-printer"></i>
                         پرینت ({{ selectedOrders.length }})
                     </button>
-                    <td>
-                        <template v-if="order.anipo_order?.anipo_barcode">
-                            <span class="text-monospace small">{{ order.anipo_order.anipo_barcode }}</span>
-                        </template>
-                        <span v-else class="text-muted small">—</span>
-                    </td>
+                    <button v-if="selectedOrders.length > 0" @click="bulkSendToAnipo" :disabled="sendingToAnipo"
+                        class="btn btn-warning btn-sm">
+                        <span v-if="sendingToAnipo" class="spinner-border spinner-border-sm me-1"></span>
+                        <i v-else class="bi bi-truck"></i>
+                        ارسال به آنی‌پو ({{ selectedOrders.length }})
+                    </button>
                     <router-link to="/orders/create" class="btn btn-primary btn-sm">
                         <i class="bi bi-plus"></i>
                         افزودن سفارش
