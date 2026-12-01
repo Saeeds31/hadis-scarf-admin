@@ -243,6 +243,13 @@ const menuItems = ref([
         link: "/reports/variant",
         icon: "bi-box"
       },
+
+      {
+        name: "لاگ محصولات",
+        permissions: ['report_products'],
+        link: "/products/activity-logs",
+        icon: "bi-box2"
+      },
     ],
   },
   {
@@ -325,7 +332,7 @@ const menuItems = ref([
         link: "/orders/create",
         icon: "bi-plus-square"
       },
-        {
+      {
         name: "سفارشات خطادار",
         permissions: ['order_view'],
         link: "/orders/problematic",

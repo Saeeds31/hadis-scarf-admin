@@ -302,8 +302,6 @@ const routes = [
   },
   //
 
-
-  
   {
     path: "/comments/products",
     name: "comments-products",
@@ -369,22 +367,27 @@ const routes = [
     name: "orders-show",
     component: () => import("@/views/orders/show.vue"),
   },
-  
+
   {
     path: "/orders/print",
     name: "orders-print",
     component: () => import("@/views/orders/print.vue"),
-  }, {
+  },
+  {
     path: "/card-transfer/receipts",
     name: "orders-card-transfer-receipts",
     component: () => import("@/views/CardToCard/list.vue"),
   },
-    {
+  {
     path: "/orders/problematic",
     name: "orders-problematic",
     component: () => import("@/views/orders/problematic.vue"),
   },
-  
+  {
+    path: "/products/activity-logs",
+    name: "product-activity-logs",
+    component: () => import("@/views/products/Product/productActivityLogs.vue"),
+  },
   { path: "/:pathMatch(.*)*", redirect: "/dashboard" },
 ];
 const router = createRouter({

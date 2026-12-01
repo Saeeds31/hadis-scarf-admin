@@ -81,6 +81,11 @@
                     <i class="bi bi-trash3-fill"></i>
                     <span>حذف</span>
                   </button>
+                  <router-link :to="{ name: 'product-activity-logs', query: { product_id: product.id } }"
+                    class="btn btn-sm btn-info">
+                    <i class="bi bi-clock-history"></i>
+                    <span>تاریخچه</span>
+                  </router-link>
                 </td>
               </tr>
             </tbody>
