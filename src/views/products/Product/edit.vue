@@ -664,17 +664,9 @@ async function saveStep1() {
 async function saveStep2() {
   errors.value.step2 = {}
 
-  if (!variantCombinations.value.length) {
-    toast.warning('هیچ تنوعی برای ذخیره وجود ندارد')
-    return
-  }
 
   const validVariants = variantCombinations.value.filter((v) => v.values && v.values.length > 0)
 
-  if (!validVariants.length) {
-    toast.warning('هیچ ترکیب معتبری برای ذخیره وجود ندارد')
-    return
-  }
 
   const formData = new FormData()
   formData.append('product_id', product.value.id)

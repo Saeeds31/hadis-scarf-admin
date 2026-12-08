@@ -18,16 +18,14 @@
 
         <!-- Slug -->
         <b-col cols="12" md="6">
-          <b-form-group label="Slug" label-for="slug">
-            <b-form-input id="slug" v-model="form.slug" />
-            <small v-if="errors.slug" class="text-danger">{{ errors.slug[0] }}</small>
-          </b-form-group>
+          <sluger v-model="form.slug" label="اسلاگ  " :error="errors.slug" />
         </b-col>
 
         <!-- Main Image -->
         <b-col cols="12" md="6">
           <b-form-group label="تصویر اصلی" label-for="main_image">
-            <VueFileAgent @select="imageLoaded" :maxFiles="1" accept=".pdf,.jpg,.png,.webp" theme="grid" deletable sortable />
+            <VueFileAgent @select="imageLoaded" :maxFiles="1" accept=".pdf,.jpg,.png,.webp" theme="grid" deletable
+              sortable />
             <small v-if="errors.main_image" class="text-danger">{{ errors.main_image[0] }}</small>
           </b-form-group>
         </b-col>
@@ -110,6 +108,7 @@ import 'vue3-toastify/dist/index.css'
 import { BForm, BFormGroup, BFormInput, BButton, BCard, BRow, BCol } from 'bootstrap-vue-3'
 import Treeselect from 'vue3-treeselect'
 import 'vue3-treeselect/dist/vue3-treeselect.css'
+import sluger from '@/components/shared/sluger.vue'
 import Editor from '@/components/shared/Editor.vue'
 import { useAdmin } from '@/stores/modules/admin';
 const store = useAdmin();
