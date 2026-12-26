@@ -197,6 +197,7 @@
                                     :disabled="orders.data.length === 0" />
                             </th>
                             <th>#</th>
+                            <th>منبع</th>
                             <th>کاربر</th>
                             <th>آدرس</th>
                             <th>روش ارسال</th>
@@ -220,6 +221,9 @@
                                 <input type="checkbox" :value="order.id" v-model="selectedOrders" />
                             </td>
                             <td>{{ order.id }}</td>
+                            <td>
+                                {{ order.source }}
+                            </td>
                             <td>{{ order.user?.full_name ?? "-" }}</td>
                             <td>{{ order.address?.address_line ?? "-" }}</td>
                             <td>{{ order.shipping?.title ?? "-" }}</td>
