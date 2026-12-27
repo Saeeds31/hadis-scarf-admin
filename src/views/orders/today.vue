@@ -105,7 +105,7 @@
                                 <input type="checkbox" :value="order.id" v-model="selectedOrders" />
                             </td>
                             <td>{{ order.id }}</td>
-                            <td>{{ order.source }}</td>
+                            <td>{{ getSourceLabel(order.source) }}</td>
                             <td>{{ order.user?.full_name ?? "-" }}</td>
                             <td>{{ order.address?.address_line ?? "-" }}</td>
                             <td>{{ order.shipping?.title ?? "-" }}</td>
@@ -229,6 +229,15 @@ const toggleAll = (event) => {
         selectedOrders.value = [];
     }
 };
+function getSourceLabel(source) {
+    if (!source) return '-'
+    if (source.includes('google')) return 'گوگل';
+    if (source.includes('torob')) return 'ترب';
+    if (source.includes('instagram')) return 'اینستاگرام';
+    if (source.includes('emalls')) return 'ایمالز';
+    if (source.includes('snapp')) return 'اسنپ';
+    return "مستقیم";
+}
 
 // رفتن به صفحه پرینت با انتخاب‌های گروهی
 const goToPrint = () => {

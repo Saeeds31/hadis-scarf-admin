@@ -323,6 +323,13 @@
                                             <small>تومان</small>
                                         </strong>
                                     </div>
+                                    <div class="summary-row" v-if="order.packaging_cost">
+                                        <span>هزینه بسته بندی</span>
+                                        <strong>
+                                            {{ Number(order.packaging_cost).toLocaleString('fa-IR') }}
+                                            <small>تومان</small>
+                                        </strong>
+                                    </div>
 
                                     <div class="summary-total">
                                         <div>

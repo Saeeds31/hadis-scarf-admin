@@ -222,7 +222,7 @@
                             </td>
                             <td>{{ order.id }}</td>
                             <td>
-                                {{ order.source }}
+                                {{ getSourceLabel(order.source) }}
                             </td>
                             <td>{{ order.user?.full_name ?? "-" }}</td>
                             <td>{{ order.address?.address_line ?? "-" }}</td>
@@ -306,7 +306,15 @@ const filters = ref({
     payment_method: "",
 });
 const currentPage = ref(1);
-
+function getSourceLabel(source) {
+    if (!source) return '-'
+    if (source.includes('google')) return 'گوگل';
+    if (source.includes('torob')) return 'ترب';
+    if (source.includes('instagram')) return 'اینستاگرام';
+    if (source.includes('emalls')) return 'ایمالز';
+    if (source.includes('snapp')) return 'اسنپ';
+    return "مستقیم";
+}
 const allSelected = computed(() => {
     return orders.value.data.length > 0 &&
         orders.value.data.every(order => selectedOrders.value.includes(order.id));

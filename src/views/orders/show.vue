@@ -34,6 +34,8 @@
                         <li><strong>تخفیف محصول:</strong> {{ formatPrice(order.discount_amount) }}</li>
                         <li><strong>تخفیف باشگاه مشتریان:</strong> {{ formatPrice(order.club_volume_discount) }}</li>
                         <li><strong>هزینه ارسال:</strong> {{ formatPrice(order.shipping_cost) }}</li>
+                        <li v-if="order.packaging_cost"><strong>هزینه بسته بندی:</strong> {{ formatPrice(order.packaging_cost) }}</li>
+                        
                         <li class="mt-2">
                             <strong class="h5">جمع کل:</strong>
                             <span class="h5">{{ formatPrice(order.total) }}</span>
